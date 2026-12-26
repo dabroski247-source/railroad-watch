@@ -51,7 +51,7 @@ jobs:
           print("TARGET_LOCATION:", camera.get("location"))
           image_field = camera.get("image", "")
           print("IMAGE_FIELD_SAMPLE:", str(image_field)[:1000])
-          match = re.search(r'<img[^>]+src=["\\']([^"\\']+)', str(image_field), re.I)
+          match = re.search(r"""<img[^>]+src=["']([^"']+)""", str(image_field), re.I)
           if not match:
               print("IMAGE_URL_NOT_FOUND_IN_IMAGE_FIELD")
               sys.exit(1)
