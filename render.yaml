@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: railroad-watch
+    runtime: docker
+    plan: starter
+    autoDeploy: false
+    disk:
+      name: railroad-watch-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: POLL_SECONDS
+        value: "60"
+      - key: CAMERA_ROUTE
+        value: "Square Lake"
+      - key: CAMERA_LOCATION
+        value: "W of Opdyke"
+      - key: DETECTOR_ENABLED
+        value: "true"
