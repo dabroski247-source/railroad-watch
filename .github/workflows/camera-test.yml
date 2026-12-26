@@ -67,6 +67,10 @@ jobs:
 
       - name: Publish only the current latest image
         run: |
+          if [ ! -f latest.jpg ]; then
+            echo "No image was fetched; this run is before the scheduled start time."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --orphan camera-latest
