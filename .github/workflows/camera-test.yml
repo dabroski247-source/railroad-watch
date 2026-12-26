@@ -6,13 +6,22 @@ on:
     - cron: "*/5 * * * *"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: camera-snapshot
+  cancel-in-progress: false
 
 jobs:
   camera-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Check Square Lake camera 4362
+      - name: Check out project
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Fetch latest Square Lake camera image
         run: |
           python - <<'PY'
           import sys, time
@@ -33,7 +42,6 @@ jobs:
 
           content_type = response.headers.get("content-type", "")
           print("CAMERA_ID: 4362")
-          print("IMAGE_URL:", image_url)
           print("HTTP_STATUS:", response.status_code)
           print("CONTENT_TYPE:", content_type)
           print("IMAGE_BYTES:", len(response.content))
@@ -42,5 +50,19 @@ jobs:
               print("CAMERA_IMAGE_NOT_VERIFIED")
               sys.exit(1)
 
-          print("CAMERA_CONNECTION_OK")
+          with open("latest.jpg", "wb") as image_file:
+              image_file.write(response.content)
+          print("CAMERA_CONNECTION_OK — latest.jpg saved")
           PY
+
+      - name: Publish latest image in the project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.jpg
+          if git diff --cached --quiet; then
+            echo "Image is unchanged; no commit needed."
+          else
+            git commit -m "Update latest MDOT camera snapshot"
+            git push
+          fi
