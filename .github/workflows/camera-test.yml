@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "1-59/5 * * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
@@ -26,17 +26,9 @@ jobs:
       - name: Fetch current MDOT camera image
         run: |
           python - <<'PY'
-          import sys, time
+          import time
           import requests
-          from datetime import datetime
-          from zoneinfo import ZoneInfo
 
-          start = datetime(2026, 12, 26, 11, 6, tzinfo=ZoneInfo("America/Detroit"))
-          now = datetime.now(ZoneInfo("America/Detroit"))
-          print("MICHIGAN_TIME:", now.isoformat())
-          if now < start:
-              print("WAITING_FOR_START_TIME:", start.isoformat())
-              sys.exit(0)
 
           image_url = "https://micamerasimages.net/thumbs/semtoc_cam_439.flv.jpg?t=" + str(int(time.time() * 1000))
           headers = {
@@ -68,7 +60,7 @@ jobs:
       - name: Publish only the current latest image
         run: |
           if [ ! -f latest.jpg ]; then
-            echo "No image was fetched; this run is before the scheduled start time."
+            echo "No image was fetched; skipping publish."
             exit 0
           fi
           git config user.name "github-actions[bot]"
