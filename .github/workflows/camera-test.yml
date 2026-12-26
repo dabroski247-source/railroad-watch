@@ -1,6 +1,8 @@
 name: MDOT Camera Connection Test
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
