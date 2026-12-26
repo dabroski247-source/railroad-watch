@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
-      timezone: "America/Detroit"
 
 permissions:
   contents: read
@@ -13,57 +12,35 @@ jobs:
   camera-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Check MDOT camera feed
+      - name: Check Square Lake camera 4362
         run: |
           python - <<'PY'
-          import json, re, sys
+          import sys
           import requests
-          from urllib.parse import urljoin
 
-          endpoint = "https://mdotjboss.state.mi.us/MiDrive//camera/list"
+          image_url = "https://micamerasimages.net/thumbs/semtoc_cam_439.flv.jpg"
+          headers = {
+              "User-Agent": "Mozilla/5.0 (compatible; RailroadWatch/0.1)",
+              "Referer": "https://mdotjboss.state.mi.us/MiDrive/cameras?favcamIds=4362",
+          }
+
           try:
-              response = requests.get(endpoint, timeout=25, headers={"User-Agent": "RailroadWatch/0.1"})
+              response = requests.get(image_url, headers=headers, timeout=30)
               response.raise_for_status()
-              cameras = response.json()
           except Exception as exc:
-              print(f"MDOT_LIST_ERROR: {type(exc).__name__}: {exc}")
+              print(f"CAMERA_IMAGE_ERROR: {type(exc).__name__}: {exc}")
               sys.exit(1)
 
-          if not isinstance(cameras, list):
-              print("UNEXPECTED_RESPONSE:", type(cameras).__name__)
-              print(str(cameras)[:1500])
-              sys.exit(1)
-
-          matches = [
-              camera for camera in cameras
-              if "square lake" in str(camera.get("route", "")).lower()
-              and "opdyke" in str(camera.get("location", "")).lower()
-          ]
-          print(f"CAMERA_RECORDS: {len(cameras)}")
-          print(f"TARGET_MATCHES: {len(matches)}")
-          if not matches:
-              print("TARGET_NOT_FOUND")
-              print("SAMPLE_RECORD:", json.dumps(cameras[0] if cameras else {}, ensure_ascii=False)[:1500])
-              sys.exit(1)
-
-          camera = matches[0]
-          print("TARGET_ROUTE:", camera.get("route"))
-          print("TARGET_LOCATION:", camera.get("location"))
-          image_field = camera.get("image", "")
-          print("IMAGE_FIELD_SAMPLE:", str(image_field)[:1000])
-          match = re.search(r"""<img[^>]+src=["']([^"']+)""", str(image_field), re.I)
-          if not match:
-              print("IMAGE_URL_NOT_FOUND_IN_IMAGE_FIELD")
-              sys.exit(1)
-
-          image_url = urljoin(endpoint, match.group(1))
-          image_response = requests.get(image_url, timeout=25, headers={"User-Agent": "Mozilla/5.0"})
-          image_response.raise_for_status()
+          content_type = response.headers.get("content-type", "")
+          print("CAMERA_ID: 4362")
           print("IMAGE_URL:", image_url)
-          print("IMAGE_CONTENT_TYPE:", image_response.headers.get("content-type"))
-          print("IMAGE_BYTES:", len(image_response.content))
-          if not image_response.headers.get("content-type", "").lower().startswith("image/"):
-              print("IMAGE_RESPONSE_IS_NOT_AN_IMAGE")
+          print("HTTP_STATUS:", response.status_code)
+          print("CONTENT_TYPE:", content_type)
+          print("IMAGE_BYTES:", len(response.content))
+
+          if not content_type.lower().startswith("image/") or len(response.content) < 1000:
+              print("CAMERA_IMAGE_NOT_VERIFIED")
               sys.exit(1)
+
           print("CAMERA_CONNECTION_OK")
           PY
