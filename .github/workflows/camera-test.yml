@@ -15,10 +15,10 @@ jobs:
       - name: Check Square Lake camera 4362
         run: |
           python - <<'PY'
-          import sys
+          import sys, time
           import requests
 
-          image_url = "https://micamerasimages.net/thumbs/semtoc_cam_439.flv.jpg"
+          image_url = "https://micamerasimages.net/thumbs/semtoc_cam_439.flv.jpg?t=" + str(int(time.time() * 1000))
           headers = {
               "User-Agent": "Mozilla/5.0 (compatible; RailroadWatch/0.1)",
               "Referer": "https://mdotjboss.state.mi.us/MiDrive/cameras?favcamIds=4362",
